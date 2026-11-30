@@ -41,9 +41,11 @@
     "comments_disabled": "FALSE",
     "banner_colour": ""
   },
+  "_home_venues_comment": "Used only when FA gives no H/A: a venue containing one of these is home, any other named venue away.",
+  "home_venues": ["Werrington Leisure Centre", "Queen Katharine Academy"],
   "competition_template_overrides": {
     "friendly": "friendly",
-    "cup": "tournament",
+    "cup": null,
     "league": null
   },
   "source_csv_url": "https://raw.githubusercontent.com/iaing80/FA-Fixtures-Pull/main/fixtures/latest.csv"

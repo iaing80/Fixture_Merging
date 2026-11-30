@@ -632,6 +632,17 @@ def main():
                         # so blank it rather than leave a stale address paired
                         # with the new name.
                         cell_updates.append((sheet_row, "venue_address", ""))
+                    if field == "template":
+                        # A cup game's description ("Cup: Away match vs X",
+                        # transform.py's cup_description()) follows home/away,
+                        # and a cup row first imported as "tournament" has a
+                        # blank one. 17_apply_changes.py (in PNFC) sends the
+                        # description with a template change, so refresh it
+                        # here — unless someone wrote their own.
+                        old_desc = existing.get("description", "").strip()
+                        new_desc = row.get("description", "").strip()
+                        if new_desc != old_desc and (not old_desc or " match vs " in old_desc):
+                            cell_updates.append((sheet_row, "description", new_desc))
                     if field == "kick_off":
                         # end_time is kick_off + the age group's match length
                         # (transform.py) — move it with the kick-off so
