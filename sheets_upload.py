@@ -567,6 +567,15 @@ def main():
         if matched_via_legacy and fid:
             cell_updates.append((sheet_row, "fixture_id", fid))
 
+        # Rows from before transform.py made venues readable still hold FA's
+        # capitals. Same venue, different case isn't a change to review
+        # (CASE_INSENSITIVE_FIELDS) — just tidy the cell. A venue someone
+        # typed in mixed case is theirs and left alone.
+        venue_old = existing.get("venue_name", "").strip()
+        venue_new = row.get("venue_name", "").strip()
+        if venue_old != venue_new and venue_old.upper() == venue_new.upper() and venue_old == venue_old.upper():
+            cell_updates.append((sheet_row, "venue_name", venue_new))
+
         fa_status_new = row.get("fa_status", "").strip()
         fa_status_old = existing.get("fa_status", "").strip()
         if fa_status_new != fa_status_old:
