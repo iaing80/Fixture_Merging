@@ -151,6 +151,42 @@ def cup_description(competition: str, template: str, opponent: str) -> str:
     return f"{comp}: {template.capitalize()} match vs {opponent}"
 
 
+# Identical copy of PNFC/venue_case.py's nice() (separate repo, like
+# MATCH_LENGTH_BY_AGE): FA gives venues in capitals; show them readably.
+VENUE_KEEP_UPPER = {"FC", "AFC", "JFC", "YFC", "CFC", "QKA", "YMCA", "CIC", "UK", "GB", "PE", "RAF", "MUGA", "3G", "4G"}
+VENUE_SMALL = {"of", "the", "and", "at", "on", "in", "for", "to", "by"}
+_VENUE_WORD = re.compile(r"[A-Za-z0-9']+")
+
+
+def _venue_word(w: str, first: bool) -> str:
+    if any(c.isdigit() for c in w) or w in VENUE_KEEP_UPPER:
+        return w
+    low = w.lower()
+    if low in ("st", "mr", "dr"):
+        return low.capitalize()
+    if len(w) <= 3 and not re.search(r"[AEIOUY]", w):
+        return w                      # vowel-less short word: initials, e.g. "PNF"
+    if not first and low in VENUE_SMALL:
+        return low
+    return low[:1].upper() + low[1:]
+
+
+def nice_venue(text: str) -> str:
+    """'WERRINGTON LEISURE CENTRE' -> 'Werrington Leisure Centre'. Only an
+    all-capitals string changes; anything with a lower-case letter is left."""
+    if not isinstance(text, str) or not text or any(c.islower() for c in text) \
+            or not any(c.isupper() for c in text):
+        return text
+    out, first, pos = [], True, 0
+    for m in _VENUE_WORD.finditer(text):
+        out.append(text[pos:m.start()])
+        out.append(_venue_word(m.group(0), first))
+        first = False
+        pos = m.end()
+    out.append(text[pos:])
+    return "".join(out)
+
+
 def normalise_team_name(name: str) -> str:
     """Lowercase and drop a standalone "FC" token, so e.g. "Peterborough
     Northside U10" matches a config key of "Peterborough Northside FC U10".
@@ -201,7 +237,7 @@ def transform_row(row: dict, team_mapping: dict, defaults: dict, comp_overrides:
         "meet_time_mins": defaults["meet_time_mins"],
         "template": template,
         "opponent": opponent,
-        "venue_name": row.get("venue", "").strip(),
+        "venue_name": nice_venue(row.get("venue", "").strip()),
         "venue_address": defaults["venue_address"],
         "directions_url": defaults["directions_url"],
         "description": cup_description(row.get("competition", ""), template, opponent) or defaults["description"],
