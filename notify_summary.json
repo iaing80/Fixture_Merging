@@ -1,13 +1,9 @@
 {
-  "new_fixtures": [
-    {
-      "heading": "PNFC U11 Boys vs Spalding Utd Youth U11 Blue (19/12/2026 10:30)"
-    }
-  ],
+  "new_fixtures": [],
   "changed_fixtures": [],
   "cancelled_fixtures": [],
   "fa_status_fixtures": [],
-  "run_id": "46498479772",
-  "run_at": "2026-11-30T19:44:30Z",
+  "run_id": "46503444675",
+  "run_at": "2026-11-30T20:11:53Z",
   "event": "repository_dispatch"
 }
