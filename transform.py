@@ -115,8 +115,13 @@ def compute_end_time(kick_off: str, duration_mins: int = MATCH_DURATION_MINS) ->
     return (start + timedelta(minutes=duration_mins)).strftime("%H:%M")
 
 
-def derive_template(home_away: str, competition: str, overrides: dict) -> str:
-    """Map home/away field and optionally competition keywords to template value."""
+def derive_template(home_away: str, competition: str, overrides: dict,
+                    venue: str = "", home_venues: list | None = None) -> str:
+    """Map home/away field and optionally competition keywords to template value.
+
+    Cup games are ordinary home/away matches (no override), so they get FA's
+    H/A like a league game. When FA gives neither, the venue decides: one of
+    config's home_venues is home, any other named venue is away."""
     comp_lower = competition.lower()
     for keyword, tmpl in overrides.items():
         if keyword in comp_lower and tmpl is not None:
@@ -127,7 +132,23 @@ def derive_template(home_away: str, competition: str, overrides: dict) -> str:
         return "home"
     if ha in ("A", "AWAY"):
         return "away"
+    venue_lower = venue.strip().lower()
+    if venue_lower:
+        if any(h.lower() in venue_lower for h in (home_venues or [])):
+            return "home"
+        return "away"
     return home_away.strip().lower()
+
+
+def cup_description(competition: str, template: str, opponent: str) -> str:
+    """'Cup: Away match vs X' for a cup game, else "" (04_create_fixtures.py
+    then uses the template's own "Away match vs X"). The PNFC app, vault notes
+    and finance tell a cup game from a league one by "cup" in the Spond
+    description, since matchInfo.type is only HOME/AWAY."""
+    comp = competition.strip()
+    if "cup" not in comp.lower() or template not in ("home", "away") or not opponent:
+        return ""
+    return f"{comp}: {template.capitalize()} match vs {opponent}"
 
 
 def normalise_team_name(name: str) -> str:
@@ -139,7 +160,8 @@ def normalise_team_name(name: str) -> str:
     return " ".join(words).lower()
 
 
-def transform_row(row: dict, team_mapping: dict, defaults: dict, comp_overrides: dict) -> dict | None:
+def transform_row(row: dict, team_mapping: dict, defaults: dict, comp_overrides: dict,
+                  home_venues: list | None = None) -> dict | None:
     team = row.get("team", "").strip()
     group_name = team_mapping.get(team)
     if group_name is None:
@@ -164,7 +186,10 @@ def transform_row(row: dict, team_mapping: dict, defaults: dict, comp_overrides:
         row.get("home_away", ""),
         row.get("competition", ""),
         comp_overrides,
+        row.get("venue", ""),
+        home_venues,
     )
+    opponent = row.get("opponent", "").strip()
 
     kick_off = normalise_time(row.get("time", ""))
 
@@ -175,11 +200,11 @@ def transform_row(row: dict, team_mapping: dict, defaults: dict, comp_overrides:
         "end_time": compute_end_time(kick_off, match_length_for_group(group_name)) or defaults["end_time"],
         "meet_time_mins": defaults["meet_time_mins"],
         "template": template,
-        "opponent": row.get("opponent", "").strip(),
+        "opponent": opponent,
         "venue_name": row.get("venue", "").strip(),
         "venue_address": defaults["venue_address"],
         "directions_url": defaults["directions_url"],
-        "description": defaults["description"],
+        "description": cup_description(row.get("competition", ""), template, opponent) or defaults["description"],
         "rsvp_date": defaults["rsvp_date"],
         "send_date": defaults["send_date"],
         "max_players": defaults["max_players"],
@@ -214,6 +239,7 @@ def main():
     team_mapping = cfg["team_mapping"]
     defaults = cfg["defaults"]
     comp_overrides = cfg.get("competition_template_overrides", {})
+    home_venues = cfg.get("home_venues", [])
 
     if args.input:
         raw = Path(args.input).read_text(encoding="utf-8")
@@ -228,7 +254,7 @@ def main():
 
     out_rows = []
     for row in rows:
-        transformed = transform_row(row, team_mapping, defaults, comp_overrides)
+        transformed = transform_row(row, team_mapping, defaults, comp_overrides, home_venues)
         if transformed:
             out_rows.append(transformed)
 
