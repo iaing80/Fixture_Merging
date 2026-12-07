@@ -1,5 +1,4 @@
 group_name,date,kick_off,end_time,meet_time_mins,template,opponent,venue_name,venue_address,directions_url,description,rsvp_date,send_date,max_players,auto_accept,responses_admin_only,comments_disabled,banner_colour,status,banner_status,event_id,fixture_id,review_flag,review_detail,fa_status
-PNFC U13 Boys,06/12/2026,10:00,11:10,30,home,JFC Boston U13,Werrington Leisure Centre,,,,,,0,FALSE,FALSE,FALSE,,,,,30058228,,,
 PNFC U10 Boys,12/12/2026,11:30,12:30,30,away,Deeping Utd U10 Blue,Deepings Rugby Union FC,,,,,,0,FALSE,FALSE,FALSE,,,,,31027498,,,
 PNFC U11 Boys,12/12/2026,11:30,12:30,30,away,Colsterworth Colts JFC U11,Skillington Village Hall,,,,,,0,FALSE,FALSE,FALSE,,,,,31030208,,,
 PNFC U8 Boys,12/12/2026,09:30,10:20,30,home,Peterborough Lions U8 Black,Werrington Leisure Centre,,,,,,0,FALSE,FALSE,FALSE,,,,,31030813,,,
