@@ -1,25 +1,9 @@
 {
-  "new_fixtures": [
-    {
-      "heading": "PNFC U11 Boys vs Whittlesey Jnr U11 Black (16/01/2027 10:30)"
-    },
-    {
-      "heading": "PNFC U11 Boys vs Holbeach Utd Youth U11 Black (23/01/2027 10:30)"
-    },
-    {
-      "heading": "PNFC U11 Boys vs Oundle Town U11 (30/01/2027 10:30)"
-    },
-    {
-      "heading": "PNFC U11 Boys vs Glinton & Northborough U11 Amber (06/02/2027 10:30)"
-    },
-    {
-      "heading": "PNFC U11 Boys vs Heckington JFC U11 (13/02/2027 10:30)"
-    }
-  ],
+  "new_fixtures": [],
   "changed_fixtures": [],
   "cancelled_fixtures": [],
   "fa_status_fixtures": [],
-  "run_id": "49774892929",
-  "run_at": "2026-12-16T10:26:51Z",
-  "event": "repository_dispatch"
+  "run_id": "49859243456",
+  "run_at": "2026-12-16T17:27:20Z",
+  "event": "schedule"
 }
