@@ -1,22 +1,18 @@
 {
-  "new_fixtures": [
-    {
-      "heading": "PNFC U9 Boys vs Oundle Town U9 (20/03/2027 10:30)"
-    }
-  ],
+  "new_fixtures": [],
   "changed_fixtures": [
+    {
+      "heading": "PNFC U11 Boys vs Whittlesey Jnr U11 Black (16/01/2027 09:30)",
+      "detail": "kick_off: '10:30' \u2192 '09:30'"
+    },
     {
       "heading": "PNFC U8 Boys (Grey) vs One Touch Football U8 (23/01/2027 10:30)",
       "detail": "kick_off: '13:30' \u2192 '10:30'"
-    },
-    {
-      "heading": "PNFC U9 Boys vs Thurlby Tigers U9 Orange (06/03/2027 11:30)",
-      "detail": "kick_off: '10:30' \u2192 '11:30'"
     }
   ],
   "cancelled_fixtures": [],
   "fa_status_fixtures": [],
-  "run_id": "50350364107",
-  "run_at": "2026-12-18T17:32:14Z",
+  "run_id": "50451900017",
+  "run_at": "2026-12-19T06:01:08Z",
   "event": "repository_dispatch"
 }
