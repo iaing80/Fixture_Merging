@@ -1,5 +1,4 @@
 group_name,date,kick_off,end_time,meet_time_mins,template,opponent,venue_name,venue_address,directions_url,description,rsvp_date,send_date,max_players,auto_accept,responses_admin_only,comments_disabled,banner_colour,status,banner_status,event_id,fixture_id,review_flag,review_detail,fa_status
-PNFC U13 Boys,20/12/2026,10:00,11:10,30,home,Stamford AFC Young Daniels U13 White,Werrington Leisure Centre,,,,,,0,FALSE,FALSE,FALSE,,,,,30058247,,,
 PNFC U10 Boys,09/01/2027,10:30,11:30,30,home,Thorney FC U10 Oranges,Werrington Leisure Centre,,,,,,0,FALSE,FALSE,FALSE,,,,,31305571,,,
 PNFC U8 Boys,09/01/2027,09:30,10:20,30,away,FC Peterborough U8,Millfield Autoparts Stadium,,,,,,0,FALSE,FALSE,FALSE,,,,,31263400,,,
 PNFC U8 Girls,09/01/2027,11:30,12:20,30,home,ICA Sports U8 Girls,Werrington Leisure Centre,,,,,,0,FALSE,FALSE,FALSE,,,,,31258897,,,
