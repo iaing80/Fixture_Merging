@@ -12,7 +12,8 @@ alone. On each run:
     has changed has those columns synced to FA's current data and is
     flagged in review_flag/review_detail — but its Spond event, if any,
     is NOT auto-updated. A human reviews the flag and pushes the update
-    to Spond via 17_apply_changes.py (in the PNFC repo) when ready.
+    to Spond via 17_apply_changes.py (in the PNFC repo) when ready; the
+    flag stays until then, and a further change is added to it.
   - A fixture_id that was in the sheet with an event_id (so a real Spond
     event exists) but is missing from today's scrape entirely is flagged
     as a possible cancellation/postponement, again without touching Spond.
@@ -43,6 +44,7 @@ import csv
 import json
 import os
 import random
+import re
 import ssl
 import sys
 import time
@@ -62,8 +64,9 @@ SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
 # A durable, append-only record of every watched-field change this script
 # has ever detected (home/away reversals, date/kick-off/venue moves, ...) —
 # separate from review_flag/review_detail on the Fixtures tab, which are
-# cleared once a fixture's data stops differing so they only show the
-# *current* state, not what changed and when.
+# cleared once the change is in Spond (CHANGED, by 17_apply_changes.py in
+# PNFC) or the flag no longer applies, so they only show what is still
+# waiting, not what changed and when.
 CHANGE_LOG_TAB = "Change Log"
 CHANGE_LOG_FIELDS = [
     "logged_at", "fixture_id", "group_name", "opponent", "date",
@@ -244,6 +247,42 @@ def diff_watched_fields(existing: dict, incoming: dict) -> list[str]:
         if old_cmp != new_cmp:
             changes.append(f"{field}: '{old}' → '{new}'")
     return changes
+
+
+CHANGE_ENTRY_RE = re.compile(r"^(\w+): '(.*)' → '(.*)'$", re.DOTALL)
+
+
+def merge_change_detail(pending_detail: str, changes: list[str]) -> str:
+    """Fold this run's changes into a CHANGED row's pending review_detail.
+
+    The pending detail describes what Spond still has to catch up on, so a
+    second change to the same fixture adds to it instead of replacing it
+    (an opponent change followed by a kick-off change must still send the
+    opponent). A field that changes again keeps its first old value, the one
+    Spond still holds; a field that's back to that value drops out. "" means
+    nothing is left for Spond to catch up on."""
+    entries = {}  # field -> (old, new), in first-seen order
+    unparsed = []
+    for part in [p for p in pending_detail.split("; ") if p.strip()] + changes:
+        m = CHANGE_ENTRY_RE.match(part.strip())
+        if not m:
+            unparsed.append(part.strip())
+            continue
+        field, old, new = m.groups()
+        if field in entries:
+            old = entries[field][0]
+        entries[field] = (old, new)
+
+    merged = []
+    for field, (old, new) in entries.items():
+        same = old.upper() == new.upper() if field in CASE_INSENSITIVE_FIELDS else old == new
+        if not same:
+            merged.append(f"{field}: '{old}' → '{new}'")
+    if unparsed and not merged:
+        # Text we can't read (hand-edited?) — keep it rather than silently
+        # deciding Spond is up to date.
+        return "; ".join(unparsed)
+    return "; ".join(merged + [u for u in unparsed if u not in merged])
 
 
 def fa_status_flag(fa_status: str) -> tuple[str, str]:
@@ -659,18 +698,32 @@ def main():
                         new_end = row.get("end_time", "").strip()
                         if new_end and new_end != existing.get("end_time", "").strip():
                             cell_updates.append((sheet_row, "end_time", new_end))
-            already_flagged = (existing.get("review_flag", "").strip() == "CHANGED"
-                                and existing.get("review_detail", "").strip() == detail_text)
-            if not already_flagged:
+            pending = existing.get("review_flag", "").strip() == "CHANGED"
+            if pending:
+                # Spond hasn't had the earlier change yet: add to it.
+                detail_text = merge_change_detail(existing.get("review_detail", "").strip(), changes)
+            if pending and not detail_text:
+                # FA went back to what Spond already has before anyone
+                # applied the earlier change: nothing left to push.
+                cell_updates.append((sheet_row, "review_flag", ""))
+                cell_updates.append((sheet_row, "review_detail", ""))
+                cleared_count += 1
+            elif not (pending and existing.get("review_detail", "").strip() == detail_text):
                 cell_updates.append((sheet_row, "review_flag", "CHANGED"))
                 cell_updates.append((sheet_row, "review_detail", detail_text))
                 changed_count += 1
                 changed_summary.append({"heading": fixture_heading(row), "detail": detail_text})
+        elif existing.get("review_flag", "").strip() == "CHANGED":
+            # The sheet already matches FA because the run that flagged it
+            # copied FA's values in. CHANGED means Spond hasn't caught up,
+            # which no diff here can see: only 17_apply_changes.py (in PNFC)
+            # clears it, once it has pushed the change, or a person does.
+            pass
         elif existing.get("review_flag", "").strip():
-            # Previously flagged (correctly or not) but no longer differs —
-            # e.g. FA's data reverted, or a fixed comparison stops treating
-            # it as a change. Clear the stale flag rather than leaving it
-            # to mislead review forever.
+            # Previously flagged (e.g. CANCELLED? or an FA status) but no
+            # longer applies — the fixture is back in the scrape, or FA
+            # dropped its status. Clear the stale flag rather than leaving
+            # it to mislead review forever.
             cell_updates.append((sheet_row, "review_flag", ""))
             cell_updates.append((sheet_row, "review_detail", ""))
             cleared_count += 1
