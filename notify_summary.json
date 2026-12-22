@@ -1,13 +1,9 @@
 {
-  "new_fixtures": [
-    {
-      "heading": "PNFC U9 Boys vs Netherton Utd Youth U9 Black (27/02/2027 10:30)"
-    }
-  ],
+  "new_fixtures": [],
   "changed_fixtures": [],
   "cancelled_fixtures": [],
   "fa_status_fixtures": [],
-  "run_id": "51140220286",
-  "run_at": "2026-12-22T18:47:25Z",
+  "run_id": "51163100884",
+  "run_at": "2026-12-22T20:34:13Z",
   "event": "repository_dispatch"
 }
