@@ -1,9 +1,18 @@
 {
   "new_fixtures": [],
-  "changed_fixtures": [],
-  "cancelled_fixtures": [],
+  "changed_fixtures": [
+    {
+      "heading": "PNFC U9 Boys vs Netherton Utd Youth U9 Black (27/02/2027 10:30)",
+      "detail": "venue_name: 'Thorney Park' \u2192 'Werrington Leisure Centre'"
+    }
+  ],
+  "cancelled_fixtures": [
+    {
+      "heading": "PNFC U9 Boys vs Wittering Harriers Youth U9 (27/02/2027 10:30)"
+    }
+  ],
   "fa_status_fixtures": [],
-  "run_id": "51261669934",
-  "run_at": "2026-12-23T06:01:54Z",
+  "run_id": "51324920179",
+  "run_at": "2026-12-23T11:49:50Z",
   "event": "repository_dispatch"
 }
