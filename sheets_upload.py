@@ -620,6 +620,26 @@ def main():
         if fa_status_new != fa_status_old:
             cell_updates.append((sheet_row, "fa_status", fa_status_new))
 
+        reinstated = bool(fa_status_old and not fa_status_new
+                          and existing.get("status", "").strip().upper() == "POSTPONED"
+                          and not existing.get("event_id", "").strip()
+                          and not is_past_fixture(row))
+        if reinstated:
+            # FA has taken the fixture off "Postponed" (it's back on). Its
+            # Spond event was deleted by 17_apply_changes.py (in PNFC), which
+            # left status=Postponed and confirm_cancel=TRUE — both keep the
+            # row out of 04_create_fixtures.py's Create, and confirm_cancel
+            # would also hide a later postponement. Clear them so the row is
+            # offered for creation again. Only on FA's own status clearing,
+            # so a "Postponed" someone typed by hand is left alone.
+            cell_updates.append((sheet_row, "status", ""))
+            cell_updates.append((sheet_row, "confirm_cancel", ""))
+            if existing.get("review_flag", "").strip():
+                cell_updates.append((sheet_row, "review_flag", ""))
+                cell_updates.append((sheet_row, "review_detail", ""))
+            fa_status_summary.append({"heading": fixture_heading(row),
+                                      "detail": "FA: no longer postponed — ready to create again"})
+
         if fa_status_new and is_past_fixture(row):
             # A postponed fixture FA still lists on its original (now past)
             # date has nothing left to do in Spond — don't keep flagging it
@@ -698,6 +718,11 @@ def main():
                         new_end = row.get("end_time", "").strip()
                         if new_end and new_end != existing.get("end_time", "").strip():
                             cell_updates.append((sheet_row, "end_time", new_end))
+            if reinstated:
+                # No Spond event to update: the new values just go into the
+                # sheet, and a CHANGED flag would only hold it back from
+                # Create.
+                continue
             pending = existing.get("review_flag", "").strip() == "CHANGED"
             if pending:
                 # Spond hasn't had the earlier change yet: add to it.
