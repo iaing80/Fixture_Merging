@@ -1,9 +1,19 @@
 {
   "new_fixtures": [],
-  "changed_fixtures": [],
+  "changed_fixtures": [
+    {
+      "heading": "PNFC U11 Boys vs Thorney U11 Yellow (09/01/2027 09:30)",
+      "detail": "kick_off: '10:30' \u2192 '09:30'"
+    }
+  ],
   "cancelled_fixtures": [],
-  "fa_status_fixtures": [],
-  "run_id": "51352182276",
-  "run_at": "2026-12-23T14:09:35Z",
-  "event": "schedule"
+  "fa_status_fixtures": [
+    {
+      "heading": "PNFC U9 Boys vs Netherton Utd Youth U9 Black (27/02/2027 10:30)",
+      "detail": "FA status: Postponed \u2014 check for Spond update"
+    }
+  ],
+  "run_id": "51357924640",
+  "run_at": "2026-12-23T14:36:55Z",
+  "event": "repository_dispatch"
 }
