@@ -3,7 +3,7 @@
   "changed_fixtures": [],
   "cancelled_fixtures": [],
   "fa_status_fixtures": [],
-  "run_id": "51736195177",
-  "run_at": "2026-12-25T06:01:49Z",
-  "event": "repository_dispatch"
+  "run_id": "51797260620",
+  "run_at": "2026-12-25T14:08:43Z",
+  "event": "schedule"
 }
